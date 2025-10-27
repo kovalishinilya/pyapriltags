@@ -19,41 +19,91 @@ And if you want a particular release, add it like this:
 pip install pyapriltags@v3.3.0
 ```
 
-### Build it yourself
+## Build it yourself
 
-Clone this repository and navigate in it. Then initialize the Apriltags submodule:
+Clone this repository and navigate to it. Then initialize the Apriltags submodule:
 ```
-$ git submodule init
-$ git submodule update
+git submodule init
+git submodule update
 ```
+### Docker-based build (original method)
 
-Build the Apriltags C library and embed the newly-built library into the pip wheel.
+Build the Apriltags C library and embed the newly-built library into the pip wheel using Docker:
 ```
-$ make build
+make build
 ```
+The new wheel will be available in the dist/ directory.
+You can now install the wheel:
+```
+pip install dist/pyapriltags-VERSION-py3-none-ARCH.whl
+```
+NOTE: Based on the current VERSION of this library, your OS, and your CPU architecture ARCH, the filename varies.
 
-The new wheel will be available in the directory `dist/`.
-You can now install the wheel
-```
-pip install pyapriltags-VERSION-py3-none-ARCH.whl
-```
-NOTE: based on the current `VERSION` of this library and your OS, together with the architecture of your CPU `ARCH`, the filename above varies.
+### Local build (without Docker)
 
+For faster development iteration or when Docker is not available, you can build locally:
+
+#### Prerequisites
+
+macOS:
+```
+brew install cmake
+```
+Linux:
+```
+sudo apt-get install cmake build-essential
+```
+#### Build and install
+
+Build with default optimization flags:
+```
+make build-local
+```
+Install to active Python environment:
+```
+make install-local
+```
+Or do both in one command:
+```
+make install-local
+```
+#### Custom optimization flags
+
+Use custom compiler flags:
+```
+CFLAGS="-O3 -march=native" make build-local
+```
+For Apple M-series with aggressive optimization:
+```
+CFLAGS="-O3 -mcpu=apple-m4 -funroll-loops" make install-local
+```
+Use specific Python version:
+```
+PYTHON=python3.11 make install-local
+```
+#### Available local build targets
+```
+make help-local      Show all local build options and platform info
+make build-local     Build C library and wheel locally
+make install-local   Build and install to active Python environment
+make clean-local     Clean local build artifacts
+make test-local      Test the installation
+```
+The local build automatically detects your platform (macOS/Linux/Windows) and applies safe optimization flags. You can override these with the CFLAGS variable.
 
 ## Release wheels
 
-All the wheels built inside `dist/` can be released (pushed to Pypi.org) by running the command
+All the wheels built inside dist/ can be released (pushed to PyPI.org) by running:
 ```
 make upload
 ```
-
-
 ### Release all
 
-Use the following command to build and release wheels for Python 3 and CPU architecture `amd64`, `aarch64` and `arm32v7`.
+Use the following command to build and release wheels for Python 3 and CPU architectures amd64, aarch64, and arm32v7 using Docker:
 ```
 make release-all
 ```
+Note: The Docker-based build workflow remains unchanged and is recommended for creating distributable wheels. The local build targets are primarily for development and creating optimized builds for your specific hardware.
 
 
 ## Usage
